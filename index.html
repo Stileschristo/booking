@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking - Celestia Raye</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .calendly-card { transition: all 0.2s; }
+    .calendly-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+    .description-text { max-height: 180px; overflow: hidden; transition: max-height 0.4s ease; }
+    .description-text.expanded { max-height: none; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+  <!-- LANDING PAGE -->
+  <div id="landing" class="max-w-4xl mx-auto bg-white rounded-3xl shadow-2xl mt-8 overflow-hidden">
+    <div class="relative">
+      <div class="absolute top-0 right-0 bg-gray-800 text-white text-xs font-medium px-6 py-1 rounded-bl-2xl flex items-center gap-1">
+        <i class="fa-solid fa-calendar"></i> CUSTOM BOOKING
+      </div>
+
+      <div class="pt-12 pb-8 px-10 text-center">
+        <img id="profile-img" src="image/im.png" 
+             class="w-28 h-28 mx-auto rounded-full border-4 border-white shadow-md object-cover" alt="Celestia Raye">
+        
+        <h1 id="client-name" class="text-4xl font-semibold mt-6">Celestia Raye</h1>
+        
+        <p class="mt-3 text-gray-600 max-w-md mx-auto">
+            Welcome to my quiet mental garden under the heavens.
+            My hope is this finds you, when you need it most.
+            "Abundance grows where faith flows"
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10">
+          <!-- Audio Meeting -->
+          <div onclick="showDetail('audio')" 
+               class="calendly-card cursor-pointer border border-gray-200 rounded-3xl p-6 hover:border-purple-300">
+            <div class="flex items-center gap-3">
+              <div class="w-5 h-5 bg-purple-600 rounded-full"></div>
+              <h3 class="text-2xl font-semibold">Audio Meeting</h3>
+              <i class="fa-solid fa-chevron-right ml-auto text-gray-400"></i>
+            </div>
+            <p class="mt-4 text-gray-600 text-sm leading-relaxed">
+              Christ-centered coaching and mentoring.<br>
+              Personal Prophetic Words are not guaranteed...
+            </p>
+          </div>
+
+          <!-- No Show Rebooking -->
+          <div onclick="showDetail('rebooking')" 
+               class="calendly-card cursor-pointer border border-gray-200 rounded-3xl p-6 hover:border-purple-300">
+            <div class="flex items-center gap-3">
+              <div class="w-5 h-5 bg-purple-600 rounded-full"></div>
+              <h3 class="text-2xl font-semibold">No Show Rebooking</h3>
+              <i class="fa-solid fa-chevron-right ml-auto text-gray-400"></i>
+            </div>
+            <p class="mt-4 text-gray-600 text-sm leading-relaxed">
+              If you made an appointment, but didn't show up for the Google Meet, you can rebook your meeting here.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cookie Settings Link -->
+      <div class="text-center pb-8">
+        <button onclick="showCookieModal()" 
+                class="text-xs text-gray-400 hover:text-purple-600 underline">
+          Cookie settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAIL PAGE -->
+  <div id="detail" class="hidden max-w-5xl mx-auto bg-white rounded-3xl shadow-2xl mt-8 overflow-hidden">
+    <div class="flex flex-col lg:flex-row">
+      <!-- LEFT PANEL -->
+      <div class="lg:w-5/12 p-8 border-r border-gray-100">
+        <button onclick="goBack()" class="flex items-center gap-2 text-gray-500 hover:text-gray-800 mb-6">
+          <i class="fa-solid fa-arrow-left"></i> Back
+        </button>
+
+        <img id="detail-profile" src="image/2.JPG" class="w-20 h-20 rounded-full mb-4" alt="Celestia Raye">
+
+        <h2 id="detail-title" class="text-3xl font-bold">Audio Meeting</h2>
+        <div class="flex items-center gap-2 mt-3 text-gray-600">
+          <i class="fa-solid fa-clock"></i>
+          <span id="detail-duration" class="font-medium">60 Minutes</span>
+        </div>
+
+        <div class="mt-6 space-y-4 text-sm">
+          <div class="flex items-center gap-3">
+            <i class="fa-solid fa-video text-purple-600"></i>
+            <span>Web conferencing details provided upon confirmation</span>
+          </div>
+          <div id="detail-price-container" class="flex items-center gap-3">
+            <i class="fa-solid fa-dollar-sign text-purple-600"></i>
+            <span id="detail-price" class="font-medium">$300 USD</span>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="mt-8">
+          <div id="description-text" class="description-text text-gray-600 leading-relaxed text-sm">
+            <!-- Filled by JS -->
+          </div>
+          
+          <button onclick="toggleShowMore()" id="show-more-btn"
+                  class="mt-3 text-purple-600 text-sm font-medium flex items-center gap-1 hover:underline">
+            Show more <i class="fa-solid fa-chevron-down text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL - FORM -->
+      <div class="lg:w-7/12 p-8">
+        <h3 class="text-xl font-semibold mb-6">Submit Your Booking Request</h3>
+        <form id="booking-form" action="send-mail.php" method="POST" class="space-y-6">
+          <input type="hidden" name="meeting_type" id="hidden-meeting-type">
+          <input type="hidden" name="subject" id="form-subject">
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Full Name</label>
+            <input type="text" name="name" required class="w-full border border-gray-300 rounded-2xl px-5 py-4 focus:outline-none focus:border-purple-500">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Email Address</label>
+            <input type="email" name="email" required class="w-full border border-gray-300 rounded-2xl px-5 py-4 focus:outline-none focus:border-purple-500">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Phone Number (optional)</label>
+            <input type="tel" name="phone" class="w-full border border-gray-300 rounded-2xl px-5 py-4 focus:outline-none focus:border-purple-500">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Preferred Date & Time</label>
+            <input type="text" name="preferred_time" placeholder="e.g. April 15, 2026 at 10:00 AM WAT" 
+                   class="w-full border border-gray-300 rounded-2xl px-5 py-4 focus:outline-none focus:border-purple-500">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1">Message / Additional Notes</label>
+            <textarea name="message" rows="4" class="w-full border border-gray-300 rounded-3xl px-5 py-4 focus:outline-none focus:border-purple-500"></textarea>
+          </div>
+
+          <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-5 rounded-3xl text-lg transition">
+            Send Booking Request
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- COOKIE SETTINGS MODAL -->
+  <div id="cookie-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+    <div class="bg-white rounded-3xl max-w-lg w-full mx-4 overflow-hidden shadow-2xl">
+      <div class="p-8">
+        <h2 class="text-2xl font-semibold mb-2">Cookie Settings</h2>
+        <p class="text-gray-600 text-sm">
+          We use cookies to help the website function properly and to understand how visitors interact with this booking page.
+        </p>
+
+        <div class="mt-6 space-y-6 text-sm">
+          <div class="flex justify-between items-center">
+            <div>
+              <p class="font-medium">Necessary Cookies</p>
+              <p class="text-gray-500">Required for the site to work (form submission, navigation, etc.).</p>
+            </div>
+            <span class="text-green-600 font-medium">Always On</span>
+          </div>
+
+          <div class="flex justify-between items-center">
+            <div>
+              <p class="font-medium">Analytics Cookies</p>
+              <p class="text-gray-500">Help us see how people use the booking page.</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="analytics-toggle" class="sr-only peer" checked>
+              <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-purple-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+            </label>
+          </div>
+        </div>
+
+        <p class="text-xs text-gray-500 mt-8">
+          To learn more, please see our <a href="#" class="text-purple-600 underline">Privacy Policy</a>.
+        </p>
+      </div>
+
+      <div class="border-t flex">
+        <button onclick="acceptCookies()" 
+                class="flex-1 py-5 text-purple-600 font-semibold hover:bg-gray-50">
+          Accept All
+        </button>
+        <button onclick="savePreferences()" 
+                class="flex-1 py-5 bg-purple-600 text-white font-semibold hover:bg-purple-700">
+          Save Preferences
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === CHANGE THESE IF NEEDED ===
+    const CLIENT_NAME = "Celestia Raye";
+    const CLIENT_PHOTO = "image/im.png";
+
+    const audioDescription = `
+      Celestia Raye, Christ-centered coaching and mentoring<br><br>
+      Personal Prophetic Words are not guaranteed, all sessions are Holy Spirit led, and if I receive a Prophetic Word I will share it but this is not guaranteed.<br><br>
+      If you book a future appointment and need to reschedule please do so within 24hrs of the scheduled appointment time.<br>
+      If you miss the 24 hour window and would like to reschedule, you need to visit the rescheduling page here: <strong>Rebooking Page 60 Minutes</strong><br><br>
+      If you don't join within 10 minutes of the appointment, it will be considered a no show.<br>
+      No shows will not be refunded.<br><br>
+      If you encounter any problems, please email: <a href="mailto:cristijesseeevents@gmail.com" class="text-purple-600 underline">cristijesseeevents@gmail.com</a>
+    `;
+
+    const rebookingDescription = `
+      If you made an appointment, but didn't show up for the Google Meet, you can rebook your meeting here.<br><br>
+      This page is only for people who have previously booked appointments.
+    `;
+
+    function showDetail(type) {
+      document.getElementById('landing').classList.add('hidden');
+      document.getElementById('detail').classList.remove('hidden');
+
+      const isAudio = type === 'audio';
+
+      document.getElementById('detail-title').textContent = isAudio ? "Audio Meeting" : "No Show Rebooking";
+      document.getElementById('detail-duration').textContent = "60 Minutes";
+      document.getElementById('detail-profile').src = CLIENT_PHOTO;
+
+      document.getElementById('detail-price-container').style.display = isAudio ? 'flex' : 'none';
+
+      document.getElementById('description-text').innerHTML = isAudio ? audioDescription : rebookingDescription;
+
+      document.getElementById('hidden-meeting-type').value = isAudio ? "Audio Meeting" : "No Show Rebooking";
+      document.getElementById('form-subject').value = `New ${isAudio ? "Audio Meeting" : "No Show Rebooking"} Request`;
+
+      resetShowMore();
+    }
+
+    function goBack() {
+      document.getElementById('detail').classList.add('hidden');
+      document.getElementById('landing').classList.remove('hidden');
+    }
+
+    function toggleShowMore() {
+      const text = document.getElementById('description-text');
+      const btn = document.getElementById('show-more-btn');
+      if (text.classList.contains('expanded')) {
+        text.classList.remove('expanded');
+        btn.innerHTML = `Show more <i class="fa-solid fa-chevron-down text-xs"></i>`;
+      } else {
+        text.classList.add('expanded');
+        btn.innerHTML = `Show less <i class="fa-solid fa-chevron-up text-xs"></i>`;
+      }
+    }
+
+    function resetShowMore() {
+      const text = document.getElementById('description-text');
+      const btn = document.getElementById('show-more-btn');
+      text.classList.remove('expanded');
+      btn.innerHTML = `Show more <i class="fa-solid fa-chevron-down text-xs"></i>`;
+    }
+
+    // Cookie Functions
+    function showCookieModal() {
+      document.getElementById('cookie-modal').classList.remove('hidden');
+    }
+
+    function closeCookieModal() {
+      document.getElementById('cookie-modal').classList.add('hidden');
+    }
+
+    function acceptCookies() {
+      localStorage.setItem('cookieConsent', 'accepted');
+      closeCookieModal();
+    }
+
+    function savePreferences() {
+      localStorage.setItem('cookieConsent', 'custom');
+      closeCookieModal();
+    }
+
+    // Initialize
+    window.onload = () => {
+      document.getElementById('client-name').textContent = CLIENT_NAME;
+      document.getElementById('profile-img').src = CLIENT_PHOTO;
+
+      // Don't show modal again if user already accepted
+      if (localStorage.getItem('cookieConsent')) {
+        // Modal stays hidden
+      }
+    };
+  </script>
+</body>
+</html>
